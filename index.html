@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Praat Web — Interactive Forced Alignment Explorer</title>
+  <meta
+    name="description"
+    content="Browser-based Praat-style acoustic viewer and TextGrid alignment explorer. Inspect waveforms, wideband/narrowband spectrograms, pitch F0, intensity contours, word and phone tiers, and MFA alignment quality metrics with zero installation."
+  />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2'%3E%3Crect x='2' y='3' width='20' height='18' rx='4' fill='%23ffffff'/%3E%3Cpath d='M5.5 12h1.5l1.6-4.8L10.8 17l2.1-9.5L15 15.2l1.6-3.2h1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <div class="brand" aria-label="Praat Web">
+          <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="18" rx="4" stroke="currentColor" stroke-width="1.8" />
+            <path d="M5.5 12h1.5l1.6-4.8L10.8 17l2.1-9.5L15 15.2l1.6-3.2h1.9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="brand-text">
+            <h1>Praat Web</h1>
+            <span class="brand-sub">Alignment Explorer</span>
+          </div>
+        </div>
+
+        <div class="file-pill" id="active-file-pill" title="Active recording">
+          <span class="file-dot" aria-hidden="true"></span>
+          <span id="active-file-name" class="mono">Loading…</span>
+          <span id="active-file-meta" class="file-meta"></span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-open-files" class="btn btn-secondary" title="Open local .wav / .sph audio, .TextGrid, or .csv files">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Open</span>
+        </button>
+        <input id="file-input" type="file" multiple accept=".wav,.sph,.mp3,.ogg,.flac,.m4a,.TextGrid,.textgrid,.csv" hidden />
+
+        <button id="btn-edit-mode" class="btn btn-secondary" aria-pressed="false" title="Toggle boundary dragging & inline label editing (E)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          <span>Edit</span>
+        </button>
+
+        <div class="edit-history-group" id="edit-history-group" hidden>
+          <button id="btn-undo" class="btn btn-icon" title="Undo (Ctrl+Z)" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" /></svg>
+          </button>
+          <button id="btn-redo" class="btn btn-icon" title="Redo (Ctrl+Y)" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6" /><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" /></svg>
+          </button>
+        </div>
+
+        <div class="dropdown" id="export-dropdown">
+          <button id="btn-export" class="btn btn-secondary" aria-haspopup="true" aria-expanded="false" title="Export TextGrid, CSV, or PNG snapshot">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Export</span>
+          </button>
+          <div class="dropdown-menu" id="export-menu" role="menu" hidden>
+            <button role="menuitem" id="export-textgrid">
+              <span class="menu-title">TextGrid (.TextGrid)</span>
+              <span class="menu-desc">Praat ooTextFile format</span>
+            </button>
+            <button role="menuitem" id="export-csv">
+              <span class="menu-title">Intervals Table (.csv)</span>
+              <span class="menu-desc">All tiers with durations (ms)</span>
+            </button>
+            <button role="menuitem" id="export-png">
+              <span class="menu-title">Snapshot Image (.png)</span>
+              <span class="menu-desc">Current waveform, spectrogram &amp; tiers</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-shortcuts" class="btn btn-icon" title="Keyboard shortcuts (?)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </button>
+
+        <button id="btn-theme" class="btn btn-icon" title="Toggle light / dark theme">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <button id="btn-toggle-sidebar" class="btn btn-secondary" aria-expanded="true" title="Toggle inspector panel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="15" y1="3" x2="15" y2="21" />
+          </svg>
+          <span class="hide-sm">Panel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Transport & Acoustic Control Strip -->
+    <div class="toolbar" role="toolbar" aria-label="Playback and acoustic controls">
+      <div class="toolbar-group">
+        <button id="btn-play" class="btn btn-primary btn-sm" title="Play selection or visible window (Space)">
+          <svg id="icon-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+          <svg id="icon-stop" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="5" y="5" width="14" height="14" rx="1.5" /></svg>
+          <span id="play-label">Play</span>
+        </button>
+        <button id="btn-play-visible" class="btn btn-ghost btn-sm" title="Play visible range (Tab)">Visible</button>
+        <button id="btn-loop" class="btn btn-ghost btn-sm" aria-pressed="false" title="Loop playback (L)">Loop</button>
+        <select id="select-speed" class="ctrl-select" title="Playback speed" aria-label="Playback speed">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </div>
+
+      <div class="toolbar-divider" aria-hidden="true"></div>
+
+      <div class="toolbar-group readout-group mono">
+        <span class="readout-item" title="Cursor / Playhead time">
+          <span class="readout-k">t</span>
+          <span id="readout-time">0.000s</span>
+        </span>
+        <span class="readout-item" title="Visible or selected duration">
+          <span class="readout-k">Δ</span>
+          <span id="readout-dur">0.000s</span>
+        </span>
+      </div>
+
+      <div class="toolbar-divider" aria-hidden="true"></div>
+
+      <div class="toolbar-group">
+        <button id="btn-zoom-in" class="btn btn-ghost btn-icon-sm" title="Zoom in (I)">+</button>
+        <button id="btn-zoom-out" class="btn btn-ghost btn-icon-sm" title="Zoom out (O)">−</button>
+        <button id="btn-zoom-sel" class="btn btn-ghost btn-sm" title="Zoom to selection (S)">Sel</button>
+        <button id="btn-zoom-all" class="btn btn-ghost btn-sm" title="Show all (A)">All</button>
+      </div>
+
+      <div class="toolbar-divider" aria-hidden="true"></div>
+
+      <div class="toolbar-group acoustic-toggles">
+        <button id="toggle-spec" class="chip is-active" aria-pressed="true" title="Toggle spectrogram">Spec</button>
+        <button id="toggle-pitch" class="chip is-active" aria-pressed="true" title="Toggle Pitch (F0) contour">Pitch</button>
+        <button id="toggle-intensity" class="chip is-active" aria-pressed="true" title="Toggle Intensity (dB) contour">Int</button>
+        <select id="select-bandwidth" class="ctrl-select" title="Spectrogram window length" aria-label="Spectrogram bandwidth">
+          <option value="5" selected>Wide (5 ms)</option>
+          <option value="25">Narrow (25 ms)</option>
+        </select>
+        <select id="select-colormap" class="ctrl-select" title="Spectrogram colormap" aria-label="Spectrogram colormap">
+          <option value="praat" selected>Grayscale</option>
+          <option value="acoustic">Acoustic</option>
+          <option value="slate">Cobalt</option>
+        </select>
+        <select id="select-maxfreq" class="ctrl-select" title="Max frequency (Hz)" aria-label="Max spectrogram frequency">
+          <option value="4000">4 kHz</option>
+          <option value="5000" selected>5 kHz</option>
+          <option value="8000">8 kHz</option>
+        </select>
+      </div>
+
+      <div class="toolbar-spacer"></div>
+
+      <div class="search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+        <input id="search-input" type="search" placeholder="Find word / phone…" aria-label="Search words or phones" />
+        <span id="search-count" class="search-count mono" hidden>0/0</span>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Left: Synchronized Praat Canvas Stack -->
+      <section class="editor-pane" aria-label="Waveform, spectrogram, and TextGrid view">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="praat-canvas" tabindex="0" aria-label="Synchronized audio waveform, spectrogram, and TextGrid tiers"></canvas>
+          <input id="inline-label-input" class="inline-label-input mono" type="text" hidden aria-label="Edit interval label" />
+          <div id="hover-tooltip" class="hover-tooltip mono" hidden></div>
+
+          <!-- Dropzone Overlay -->
+          <div id="drop-overlay" class="drop-overlay" hidden>
+            <div class="drop-card">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <strong>Drop audio, TextGrid, or CSV</strong>
+              <span>Supports RIFF .wav, NIST SPHERE (.sph/.wav), .mp3, .flac, and Praat .TextGrid</span>
+            </div>
+          </div>
+
+          <!-- Loading Indicator -->
+          <div id="loading-overlay" class="loading-overlay" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <span id="loading-text">Decoding audio…</span>
+          </div>
+        </div>
+
+        <!-- Bottom Status Strip -->
+        <footer class="statusbar" role="status" aria-live="polite">
+          <div class="status-left">
+            <span id="status-mode" class="status-badge">View Mode</span>
+            <span id="status-hint" class="status-hint">Click to place cursor · Drag to select · Double-click interval to play · Scroll to zoom</span>
+          </div>
+          <div class="status-right mono">
+            <span id="status-cursor-freq">—</span>
+            <span id="status-view-range">0.000 – 0.000 s</span>
+            <span id="status-oov-pill" class="oov-pill" hidden></span>
+          </div>
+        </footer>
+      </section>
+
+      <!-- Right: Collapsible Inspector / Corpus / Analytics Panel -->
+      <aside class="sidebar" id="sidebar" aria-label="Corpus, inspector, and analytics panel">
+        <div class="sidebar-tabs" role="tablist">
+          <button class="stab is-active" role="tab" aria-selected="true" data-tab="corpus" id="tab-corpus">Files</button>
+          <button class="stab" role="tab" aria-selected="false" data-tab="inspector" id="tab-inspector">Inspector</button>
+          <button class="stab" role="tab" aria-selected="false" data-tab="analytics" id="tab-analytics">Analytics</button>
+        </div>
+
+        <!-- Tab 1: Corpus & MFA Metrics -->
+        <div class="stab-panel is-active" id="panel-corpus" role="tabpanel" aria-labelledby="tab-corpus">
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Loaded Samples</h3>
+              <span class="badge-count mono" id="sample-count">0</span>
+            </div>
+            <div class="sample-list" id="sample-list"></div>
+          </div>
+
+          <div class="panel-section" id="mfa-metrics-section">
+            <div class="section-head">
+              <h3>MFA Alignment Metrics</h3>
+              <span class="section-note" id="mfa-speaker-note"></span>
+            </div>
+            <div class="metric-grid" id="mfa-metrics-grid"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Display Settings</h3>
+            </div>
+            <div class="setting-row">
+              <label for="slider-dynrange">Dynamic range</label>
+              <span class="mono" id="val-dynrange">55 dB</span>
+            </div>
+            <input id="slider-dynrange" type="range" min="30" max="90" step="5" value="55" />
+
+            <div class="setting-row">
+              <label for="toggle-preemph">Pre-emphasis (0.97)</label>
+              <input id="toggle-preemph" type="checkbox" checked />
+            </div>
+
+            <div class="setting-row">
+              <label for="toggle-colorphones">Tint vowels &amp; OOVs</label>
+              <input id="toggle-colorphones" type="checkbox" checked />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Selected Interval Inspector & OOV Jumps -->
+        <div class="stab-panel" id="panel-inspector" role="tabpanel" aria-labelledby="tab-inspector" hidden>
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Selected Interval</h3>
+              <button id="btn-play-selected" class="btn btn-ghost btn-xs" hidden>Play</button>
+            </div>
+            <div id="selected-details" class="empty-note">
+              Click any word, phone, or drag a selection on the canvas to inspect its timing, child phones, and acoustics.
+            </div>
+          </div>
+
+          <div class="panel-section" id="edit-actions-section" hidden>
+            <div class="section-head">
+              <h3>Edit Actions</h3>
+            </div>
+            <div class="action-row">
+              <button id="btn-split-interval" class="btn btn-secondary btn-sm">Split at cursor</button>
+              <button id="btn-merge-next" class="btn btn-secondary btn-sm">Merge next</button>
+            </div>
+            <p class="micro-help">In Edit mode, drag any tier boundary to adjust alignment, or double-click a label to rename it.</p>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Flagged OOV / spn</h3>
+              <span class="badge-count badge-warn mono" id="oov-count">0</span>
+            </div>
+            <div id="oov-list" class="jump-list"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Longest Pauses</h3>
+              <span class="badge-count mono" id="pause-count">0</span>
+            </div>
+            <div id="pause-list" class="jump-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Quantitative Analytics & Phone Durations -->
+        <div class="stab-panel" id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden>
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Speaking Summary</h3>
+            </div>
+            <div class="metric-grid" id="summary-metrics-grid"></div>
+            <div class="ratio-bar-wrap" aria-label="Speech vs silence ratio">
+              <div class="ratio-bar">
+                <div id="ratio-speech" class="ratio-speech"></div>
+              </div>
+              <div class="ratio-legend mono">
+                <span id="legend-speech">Speech —</span>
+                <span id="legend-silence">Silence —</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Phone Durations (Top 16)</h3>
+              <select id="select-phone-sort" class="ctrl-select ctrl-select-xs" aria-label="Sort phone statistics">
+                <option value="count">By freq</option>
+                <option value="mean">By avg ms</option>
+              </select>
+            </div>
+            <div id="phone-chart" class="phone-chart"></div>
+            <p class="micro-help">Click a phone bar to highlight all occurrences on the timeline.</p>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h3>Duration Outliers (|z| ≥ 2)</h3>
+              <span class="badge-count mono" id="outlier-count">0</span>
+            </div>
+            <div id="outlier-list" class="jump-list"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+        <div class="modal-head">
+          <h2 id="shortcuts-title">Keyboard Shortcuts</h2>
+          <button id="btn-close-shortcuts" class="btn btn-icon" aria-label="Close shortcuts">×</button>
+        </div>
+        <div class="shortcut-grid">
+          <div class="sc-row"><kbd>Space</kbd><span>Play / Stop selection or visible</span></div>
+          <div class="sc-row"><kbd>Tab</kbd><span>Play visible window</span></div>
+          <div class="sc-row"><kbd>Esc</kbd><span>Stop playback / close edit</span></div>
+          <div class="sc-row"><kbd>L</kbd><span>Toggle loop playback</span></div>
+          <div class="sc-row"><kbd>I</kbd> / <kbd>O</kbd><span>Zoom in / Zoom out</span></div>
+          <div class="sc-row"><kbd>S</kbd><span>Zoom to selection</span></div>
+          <div class="sc-row"><kbd>A</kbd><span>Zoom all (full file)</span></div>
+          <div class="sc-row"><kbd>←</kbd> / <kbd>→</kbd><span>Pan window (Shift: faster)</span></div>
+          <div class="sc-row"><kbd>E</kbd><span>Toggle Edit Mode</span></div>
+          <div class="sc-row"><kbd>Ctrl+Z</kbd> / <kbd>Y</kbd><span>Undo / Redo tier edits</span></div>
+          <div class="sc-row"><kbd>/</kbd><span>Focus word/phone search</span></div>
+          <div class="sc-row"><kbd>Enter</kbd><span>Jump to next search match</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+{
+  "samples": [
+    {
+      "id": "f2bjrlp1",
+      "title": "f2bjrlp1",
+      "audioUrl": "./public/samples/f2bjrlp1.wav",
+      "textGridUrl": "./public/samples/f2bjrlp1.TextGrid",
+      "corpus": "BU_Radio_Corpus",
+      "speaker": "f2b",
+      "originalFormat": "NIST_SPHERE",
+      "sampleRate": 16000,
+      "channels": 1,
+      "duration": 25.309125,
+      "metrics": {
+        "begin": 0.0,
+        "end": 25.309125,
+        "speaker_mfa": "corpus",
+        "overall_log_likelihood": -46.057409991110234,
+        "speech_log_likelihood": -45.95317927466498,
+        "phone_duration_deviation": 3.826292561116206,
+        "snr": 8.11467744819954
+      }
+    },
+    {
+      "id": "f2bjrlp2",
+      "title": "f2bjrlp2",
+      "audioUrl": "./public/samples/f2bjrlp2.wav",
+      "textGridUrl": "./public/samples/f2bjrlp2.TextGrid",
+      "corpus": "BU_Radio_Corpus",
+      "speaker": "f2b",
+      "originalFormat": "NIST_SPHERE",
+      "sampleRate": 16000,
+      "channels": 1,
+      "duration": 28.647437,
+      "metrics": {
+        "begin": 0.0,
+        "end": 28.6474375,
+        "speaker_mfa": "corpus",
+        "overall_log_likelihood": -45.65880508289703,
+        "speech_log_likelihood": -45.82013187894396,
+        "phone_duration_deviation": 3.591081407841954,
+        "snr": 7.894659976710113
+      }
+    },
+    {
+      "id": "f2bjrlp3",
+      "title": "f2bjrlp3",
+      "audioUrl": "./public/samples/f2bjrlp3.wav",
+      "textGridUrl": "./public/samples/f2bjrlp3.TextGrid",
+      "corpus": "BU_Radio_Corpus",
+      "speaker": "f2b",
+      "originalFormat": "NIST_SPHERE",
+      "sampleRate": 16000,
+      "channels": 1,
+      "duration": 30.706813,
+      "metrics": {
+        "begin": 0.0,
+        "end": 30.7068125,
+        "speaker_mfa": "corpus",
+        "overall_log_likelihood": -46.00267115760339,
+        "speech_log_likelihood": -46.882624962901815,
+        "phone_duration_deviation": 3.716452463819298,
+        "snr": 10.329792916197029
+      }
+    },
+    {
+      "id": "isle_sess0131_blockd02_01_sprt1",
+      "title": "isle_sess0131_blockd02_01_sprt1",
+      "audioUrl": "./public/samples/isle_sess0131_blockd02_01_sprt1.wav",
+      "textGridUrl": "./public/samples/isle_sess0131_blockd02_01_sprt1.TextGrid",
+      "corpus": "ISLE",
+      "speaker": "isle_sess0131",
+      "originalFormat": "RIFF_WAVE",
+      "sampleRate": 16000,
+      "channels": 1,
+      "duration": 4.125,
+      "metrics": {
+        "begin": 0.0,
+        "end": 4.125,
+        "speaker_mfa": "corpus",
+        "overall_log_likelihood": -43.257769937953995,
+        "speech_log_likelihood": -52.35940757164588,
+        "phone_duration_deviation": 2.7196525242301144,
+        "snr": 11.85118774544399
+      }
+    },
+    {
+      "id": "isle_sess0131_blockd02_02_sprt1",
+      "title": "isle_sess0131_blockd02_02_sprt1",
+      "audioUrl": "./public/samples/isle_sess0131_blockd02_02_sprt1.wav",
+      "textGridUrl": "./public/samples/isle_sess0131_blockd02_02_sprt1.TextGrid",
+      "corpus": "ISLE",
+      "speaker": "isle_sess0131",
+      "originalFormat": "RIFF_WAVE",
+      "sampleRate": 16000,
+      "channels": 1,
+      "duration": 3.875,
+      "metrics": {
+        "begin": 0.0,
+        "end": 3.875,
+        "speaker_mfa": "corpus",
+        "overall_log_likelihood": -44.82611146907217,
+        "speech_log_likelihood": -50.9225689570109,
+        "phone_duration_deviation": 2.533814193955675,
+        "snr": 12.358243745435463
+      }
+    },
+    {
+      "id": "isle_sess0131_blockd02_03_sprt1",
+      "title": "isle_sess0131_blockd02_03_sprt1",
+      "audioUrl": "./public/samples/isle_sess0131_blockd02_03_sprt1.wav",
+      "textGridUrl": "./public/samples/isle_sess0131_blockd02_03_sprt1.TextGrid",
+      "corpus": "ISLE",
+      "speaker": "isle_sess0131",
+      "originalFormat": "RIFF_WAVE",
+      "sampleRate": 16000,
+      "channels": 1,
+      "duration": 4.5,
+      "metrics": {
+        "begin": 0.0,
+        "end": 4.5,
+        "speaker_mfa": "corpus",
+        "overall_log_likelihood": -43.82465277777778,
+        "speech_log_likelihood": -53.56802749633789,
+        "phone_duration_deviation": 3.8811693907260953,
+        "snr": 11.443148868500742
+      }
+    }
+  ]
+}
