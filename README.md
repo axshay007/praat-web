@@ -1,5 +1,7 @@
 # Praat Web — Interactive Forced Alignment Explorer
 
+**Live Demo**: [https://axshay007.github.io/praat-web/](https://axshay007.github.io/praat-web/)
+
 A zero-dependency, browser-based **Praat-style acoustic viewer and TextGrid alignment explorer** built with vanilla HTML, CSS, ES modules, Canvas 2D, and Web Audio API.
 
 Pre-loaded with all **6 recordings, TextGrids, and MFA quality metrics** from `IIITH_assignment` (with NIST SPHERE `F2BJRLP*.wav` files cleanly converted to RIFF WAV — and native in-browser NIST SPHERE decoding when dragging and dropping raw files!).
